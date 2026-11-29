@@ -25,6 +25,11 @@ class FormData {
     description?: string | null = ''
     startTime?: string = ''
     endTime?: string = ''
+    // Payment breakdown (optional) — undefined/null = not tracked
+    cash_khr?: number | null
+    khqr_khr?: number | null
+    cash_usd?: number | null
+    khqr_usd?: number | null
     createdBy?: {
         _id: string
         firstName: string
@@ -63,6 +68,11 @@ export interface IFuelSold {
     description?: string
     startTime?: string
     endTime?: string
+    // Payment breakdown (optional) — null = not tracked
+    cash_khr?: number | null
+    khqr_khr?: number | null
+    cash_usd?: number | null
+    khqr_usd?: number | null
     createdBy?: {
         _id: string
         firstName: string
@@ -230,6 +240,10 @@ export const useFuelSoldStore = defineStore('fuelSoldStore', () => {
         description = '',
         startTime = '',
         endTime = '',
+        cash_khr = null,
+        khqr_khr = null,
+        cash_usd = null,
+        khqr_usd = null,
         createdBy = undefined,
         updatedBy = undefined,
     }: Partial<FormData> = {}) => {
@@ -246,6 +260,10 @@ export const useFuelSoldStore = defineStore('fuelSoldStore', () => {
             description,
             startTime,
             endTime,
+            cash_khr,
+            khqr_khr,
+            cash_usd,
+            khqr_usd,
             createdBy,
             updatedBy,
         }

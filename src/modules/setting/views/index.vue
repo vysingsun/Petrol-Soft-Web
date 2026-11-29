@@ -28,22 +28,15 @@
                     <div class="relative p-4">
                         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-1 rounded-full bg-slate-200 mt-3" />
                         <div class="flex items-start gap-4 mt-2">
+                            <!-- Logo of the station's company (from its theme) -->
                             <div
-                                class="flex-shrink-0 w-14 h-14 rounded-2xl glass-icon flex items-center justify-center"
+                                class="flex-shrink-0 w-14 h-14 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center overflow-hidden p-1.5"
                             >
-                                <svg
-                                    class="w-7 h-7 icon-primary"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                    stroke-width="1.5"
-                                >
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"
-                                    />
-                                </svg>
+                                <img
+                                    :src="companyTheme.logo"
+                                    :alt="companyTheme.name"
+                                    class="max-w-full max-h-full object-contain"
+                                />
                             </div>
                             <div class="flex-1 min-w-0">
                                 <h1 class="text-slate-800 text-xl font-semibold tracking-tight leading-tight">
@@ -192,6 +185,98 @@
                             </Transition>
                         </div>
 
+                        <!-- Payment Breakdown Toggle (cash / KHQR × ៛ / $) -->
+                        <div class="glass-field rounded-2xl px-5 py-4">
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div
+                                        class="flex-shrink-0 w-9 h-9 rounded-xl glass-icon-sm flex items-center justify-center"
+                                    >
+                                        <svg
+                                            style="width: 18px; height: 18px"
+                                            class="icon-secondary"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                        >
+                                            <path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z"
+                                            />
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-slate-700 text-sm font-semibold leading-tight">
+                                            {{ t('station.isPaymentBreakdown') }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    :class="[
+                                        'toggle-track',
+                                        localIsPaymentBreakdown ? 'toggle-on bg-secondary' : 'toggle-off',
+                                    ]"
+                                    :aria-checked="localIsPaymentBreakdown"
+                                    role="switch"
+                                    @click="localIsPaymentBreakdown = !localIsPaymentBreakdown"
+                                >
+                                    <span
+                                        :class="[
+                                            'toggle-thumb',
+                                            localIsPaymentBreakdown ? 'translate-x-7' : 'translate-x-0',
+                                        ]"
+                                    />
+                                </button>
+                            </div>
+
+                            <Transition name="expand" mode="out-in">
+                                <div
+                                    v-if="localIsPaymentBreakdown"
+                                    key="on"
+                                    class="mt-3 flex items-start gap-2 px-3 py-2.5 rounded-xl hint-box-on"
+                                >
+                                    <svg
+                                        class="w-3.5 h-3.5 mt-0.5 flex-shrink-0 icon-secondary"
+                                        fill="currentColor"
+                                        viewBox="0 0 20 20"
+                                    >
+                                        <path
+                                            fill-rule="evenodd"
+                                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z"
+                                            clip-rule="evenodd"
+                                        />
+                                    </svg>
+                                    <p class="text-xs leading-relaxed hint-text-on">
+                                        {{ t('station.isPaymentBreakdownHint') }}
+                                    </p>
+                                </div>
+                                <div
+                                    v-else
+                                    key="off"
+                                    class="mt-3 flex items-start gap-2 px-3 py-2.5 rounded-xl hint-box-off"
+                                >
+                                    <svg
+                                        class="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-slate-400"
+                                        fill="currentColor"
+                                        viewBox="0 0 20 20"
+                                    >
+                                        <path
+                                            fill-rule="evenodd"
+                                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z"
+                                            clip-rule="evenodd"
+                                        />
+                                    </svg>
+                                    <p class="text-xs leading-relaxed text-slate-400">
+                                        {{ t('station.isNotPaymentBreakdownHint') }}
+                                    </p>
+                                </div>
+                            </Transition>
+                        </div>
+
                         <!-- Actions -->
                         <div class="flex gap-3 pt-1">
                             <button
@@ -237,21 +322,30 @@
     import { useI18n } from 'vue-i18n'
     import { getFromCache, setCache } from '@/composables/useCache'
     import { useStationSettingsStore } from '@/modules/setting/store/index'
+    import { userService } from '@/modules/app/services/api.service'
+    import { getThemeByStationName } from '@/configs/themes'
 
     const { t } = useI18n()
     const store = useStationSettingsStore()
 
     // ── Cache ──────────────────────────────────────────────────────────
-    const appData = getFromCache('app_data')
+    let appData = getFromCache('app_data')
+
+    const companyTheme = computed(() => getThemeByStationName(store.station?.station_name ?? ''))
     const stationId = ref<string>('')
 
     // ── Local form state (does NOT mutate store or cache until Save) ───
     const localCurrency = ref<string>('')
     const localIsNozzle = ref<boolean>(false)
+    const localIsPaymentBreakdown = ref<boolean>(false)
 
     // ── Detect unsaved changes to enable/disable Save & Cancel ─────────
     const hasChanges = computed(() => {
-        return localCurrency.value !== store.station?.currency || localIsNozzle.value !== store.station?.isNozzle
+        return (
+            localCurrency.value !== store.station?.currency ||
+            localIsNozzle.value !== store.station?.isNozzle ||
+            localIsPaymentBreakdown.value !== !!store.station?.isPaymentBreakdown
+        )
     })
 
     // ── Modal state ────────────────────────────────────────────────────
@@ -268,20 +362,23 @@
     })
 
     // ── Currencies list ────────────────────────────────────────────────
+    // Only Khmer Riel and US Dollar are offered.
     const currencies = computed(() => ({
-        USD: t('station.currencies.USD'),
         KHR: t('station.currencies.KHR'),
-        VND: t('station.currencies.VND'),
-        EUR: t('station.currencies.EUR'),
-        CNY: t('station.currencies.CNY'),
-        SGD: t('station.currencies.SGD'),
+        USD: t('station.currencies.USD'),
     }))
+
+    // A station saved earlier with a removed currency (VND, EUR, …) shows KHR
+    // instead of an empty select; Save lights up so the owner can confirm it.
+    const toSupportedCurrency = (code?: string | null) =>
+        code === 'KHR' || code === 'USD' ? code : 'KHR'
 
     // ── Handlers ───────────────────────────────────────────────────────
     const handleCancel = () => {
         // Reset local values back to current station values (no API call)
-        localCurrency.value = store.station!.currency
+        localCurrency.value = toSupportedCurrency(store.station!.currency)
         localIsNozzle.value = store.station!.isNozzle
+        localIsPaymentBreakdown.value = !!store.station!.isPaymentBreakdown
     }
 
     const handleSave = async () => {
@@ -291,17 +388,20 @@
         const success = await store.updateSettings(stationId.value, {
             currency: localCurrency.value,
             isNozzle: localIsNozzle.value,
+            isPaymentBreakdown: localIsPaymentBreakdown.value,
         })
 
         if (success) {
             // Update store state locally — no extra GET request
             store.station!.currency = localCurrency.value
             store.station!.isNozzle = localIsNozzle.value
+            store.station!.isPaymentBreakdown = localIsPaymentBreakdown.value
 
             // Update cache so app_data stays in sync
             if (appData.value?.stations?.[0]) {
                 appData.value.stations[0].currency = localCurrency.value
                 appData.value.stations[0].isNozzle = localIsNozzle.value
+                appData.value.stations[0].isPaymentBreakdown = localIsPaymentBreakdown.value
                 setCache('app_data', appData.value)
             }
 
@@ -324,24 +424,43 @@
     }
 
     // ── Init ───────────────────────────────────────────────────────────
-    onMounted(async () => {
-        stationId.value = appData.value?.stations?.[0]?._id ?? ''
+    const hydrate = (station: any) => {
+        store.station = { ...store.station, ...station } as any
+        localCurrency.value = toSupportedCurrency(station.currency)
+        localIsNozzle.value = !!station.isNozzle
+        localIsPaymentBreakdown.value = !!station.isPaymentBreakdown
+    }
 
-        // Try to hydrate from cache first to avoid an API call
-        const cached = appData.value?.stations?.[0]
+    // The same owner may change settings on the mobile app: always ask the
+    // API for the latest station and keep the cache in sync with it.
+    const refreshFromApi = async () => {
+        try {
+            const res = await userService.get()
+            const fresh = res.data?.data
+            if (!res.data?.success || !fresh?.stations?.[0]) return
+            setCache('app_data', fresh)
+            appData = getFromCache('app_data')
+            // Don't overwrite choices the user is still editing here.
+            if (!hasChanges.value || !store.station) hydrate(fresh.stations[0])
+        } catch {
+            /* offline → keep what the cache had */
+        }
+    }
+
+    onMounted(async () => {
+        stationId.value = appData?.value?.stations?.[0]?._id ?? ''
+
+        // Render from cache immediately, then refresh from the API.
+        const cached = appData?.value?.stations?.[0]
         if (cached?.currency !== undefined && cached?.isNozzle !== undefined) {
-            // Populate store from cache so the card renders immediately
-            store.station = {
-                ...store.station,
-                ...cached,
-            } as any
-            localCurrency.value = cached.currency
-            localIsNozzle.value = cached.isNozzle
+            hydrate(cached)
+            await refreshFromApi()
         } else {
             // Fall back to API only if cache has no data
             await store.fetchStation(stationId.value)
-            localCurrency.value = store.station?.currency ?? ''
+            localCurrency.value = toSupportedCurrency(store.station?.currency)
             localIsNozzle.value = store.station?.isNozzle ?? false
+            localIsPaymentBreakdown.value = !!store.station?.isPaymentBreakdown
         }
     })
 </script>

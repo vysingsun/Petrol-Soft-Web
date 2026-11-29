@@ -41,7 +41,7 @@
 
     <!-- Form -->
     <div class="p-4">
-        <form @submit.prevent="onSave">
+        <form ref="formEl" @submit.prevent="onSave">
             <slot></slot>
 
             <!-- Action buttons — edit/create mode -->
@@ -173,6 +173,10 @@
     const mode = ref(route.params.mode)
     const id = ref('')
     const isSaving = ref(false)
+    const formEl = ref<HTMLFormElement | null>(null)
+
+    // Lets a parent trigger Save/Update with the browser's normal field validation.
+    defineExpose({ submit: () => formEl.value?.requestSubmit() })
 
     const props = defineProps({
         title: {
