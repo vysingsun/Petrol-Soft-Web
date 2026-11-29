@@ -1,5 +1,6 @@
 <template>
     <BaseForm
+        ref="baseFormRef"
         :title="t('fuel_sold.title')"
         :is-loading="loadingForm"
         :editing-id="fuel_sold_id"
@@ -135,6 +136,16 @@
                 </div>
             </div>
 
+            <!-- Payment received (cash / KHQR × ៛ / $) — only when station setting is ON -->
+            <PaymentBreakdownField
+                v-if="payment.enabled.value"
+                class="col-span-full"
+                :model-value="payment.values.value"
+                :sale="payment.sale.value"
+                :readonly="mode === 'view'"
+                @update:model-value="payment.apply"
+            />
+
             <!-- ⑧ Description -->
             <div class="col-span-full">
                 <label class="field-label">{{ t('fuel_sold.description') }}</label>
@@ -167,10 +178,22 @@
             </div>
         </div>
     </BaseForm>
+
+    <!-- Payment Received changed but the sale not saved yet -->
+    <UnsavedPaymentModal
+        :show="payment.leavePrompt.value"
+        :create="mode === 'create'"
+        @save="payment.saveNow"
+        @discard="payment.discardAndLeave"
+        @stay="payment.stay"
+    />
 </template>
 
 <script setup lang="ts">
-    import { ref, computed, onMounted, onBeforeUnmount, watch, inject } from 'vue'
+    import { ref, computed, onMounted, onBeforeUnmount, watch, inject, toRef } from 'vue'
+    import PaymentBreakdownField from '@/modules/fuel-sold/components/PaymentBreakdownField.vue'
+    import UnsavedPaymentModal from '@/modules/fuel-sold/components/UnsavedPaymentModal.vue'
+    import { usePaymentBreakdown } from '@/modules/fuel-sold/utils/usePaymentBreakdown'
     import { useRoute, onBeforeRouteUpdate } from 'vue-router'
     import { useI18n } from 'vue-i18n'
     import { fuel_soldService } from '@/modules/fuel-sold/services/api.service'
@@ -216,6 +239,14 @@
         return +(end - start).toFixed(4)
     })
 
+    // ── Payment received popup (cash / KHQR × ៛ / $) ───────────────────
+    // Liters = nozzle end − start (same value the API saves).
+    // Registered before onBeforeRouteUpdate below, so its leave guard runs first.
+    const baseFormRef = ref<{ submit: () => void } | null>(null)
+    const payment = usePaymentBreakdown(toRef(store, 'formData') as any, appData, () => Number(calculatedQty.value) || 0, {
+        submit: () => baseFormRef.value?.submit(),
+    })
+
     // ── Nozzle api service wrapper — maps createByNozzle / editByNozzle ──
     // BaseForm calls apiService[getServiceKey] for create
     // and apiService['edit'] for edit — we remap edit → editByNozzle
@@ -236,6 +267,7 @@
     })
 
     const handleSaveLoading = (isLoading: boolean) => {
+        if (isLoading) payment.markSaved()
         loadingForm.value = isLoading
     }
 
