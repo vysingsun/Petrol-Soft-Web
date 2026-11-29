@@ -50,7 +50,7 @@
         :key="table_key"
         name="Fuel Sold"
         :params="filterParams"
-        :headers="store.headers"
+        :headers="reportHeaders"
         column-no
         :api-service="fuel_soldService"
         get-service-key="getFuelSoldByStationId"
@@ -143,6 +143,11 @@
                     {{ item.total_amount_us ? item.total_amount_us.toLocaleString() : '0' }} $
                 </span>
             </div>
+        </template>
+
+        <!-- Payment breakdown columns (only when the station setting is ON) -->
+        <template v-for="key in paymentKeys" :key="key" #[key]="{ item }">
+            <span class="text-gray-900 dark:text-white whitespace-nowrap">{{ formatPayment(item[key], key) }}</span>
         </template>
 
         <!-- Custom slot for createdAt -->
@@ -239,6 +244,16 @@
                         $ {{ formatCurrency(totals.total_amount_us) }}
                     </span>
                 </div>
+                <!-- Payment breakdown totals (only when the station setting is ON) -->
+                <template v-for="key in paymentKeys" :key="key">
+                    <span class="text-gray-300 dark:text-gray-600">|</span>
+                    <div class="flex items-center gap-1">
+                        <span>{{ t(`fuel_sold.payment.${key}`) }}:</span>
+                        <span class="font-semibold text-gray-900 dark:text-white">
+                            {{ formatMoney(Number(totals[key] ?? 0), isUsdKey(key)) }}
+                        </span>
+                    </div>
+                </template>
             </div>
         </template>
     </TablePaging>
@@ -251,6 +266,12 @@
     import { useFuelSoldStore } from '@/modules/fuel-sold/store/index'
     import { lookupService } from '@/atoms/lookup/lookup.services'
     import { getFromCache } from '@/composables/useCache'
+    import {
+        PAYMENT_KEYS,
+        formatMoney,
+        isUsdKey,
+        type PaymentKey,
+    } from '@/modules/fuel-sold/utils/paymentBreakdown'
 
     import VueDatePicker from '@vuepic/vue-datepicker'
     import '@vuepic/vue-datepicker/dist/main.css'
@@ -269,8 +290,28 @@
     const params = ref<any>({})
     const filterParams = computed(() => params.value)
     const loading = ref(false)
-    const totals = ref(null)
+    const totals = ref<Record<string, any> | null>(null)
     const users = ref<any[]>([])
+
+    // ── Payment breakdown columns ──────────────────────────────────────
+    // Shown only while the station setting is ON. Turning it off hides them;
+    // saved values stay in the database and come back when it's on again.
+    const appDataCache = getFromCache('app_data')
+    const showPayments = computed(() => !!appDataCache.value?.stations?.[0]?.isPaymentBreakdown)
+    const paymentKeys = computed(() => (showPayments.value ? PAYMENT_KEYS : []))
+
+    const reportHeaders = computed(() => {
+        if (!showPayments.value) return store.headers
+        const paymentHeaders = PAYMENT_KEYS.map(k => ({ text: t(`fuel_sold.payment.${k}`), value: k }))
+        const list = [...store.headers]
+        const at = list.findIndex(h => h.value === 'total_amount_us')
+        list.splice(at >= 0 ? at + 1 : list.length, 0, ...paymentHeaders)
+        return list
+    })
+
+    // null = not tracked → "—"
+    const formatPayment = (value: number | null | undefined, key: PaymentKey) =>
+        value === null || value === undefined ? '—' : formatMoney(Number(value), isUsdKey(key))
 
     const formatCurrency = (amount: number) => {
         if (amount >= 1_000_000_000) {

@@ -30,11 +30,13 @@ export interface Station {
     __v: number
     currency: string
     isNozzle: boolean
+    isPaymentBreakdown?: boolean
 }
 
 export interface UpdateStationSettingsPayload {
     currency: string
     isNozzle: boolean
+    isPaymentBreakdown?: boolean
 }
 
 export const stationService = {

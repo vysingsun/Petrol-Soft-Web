@@ -42,7 +42,16 @@
             "action": "Delete"
         },
         "cancel": "Cancel",
-        "downloading": "Downloading..."
+        "downloading": "Downloading...",
+        "all_data": "All Records",
+        "all_data_desc": "Export all records for this station, ignoring filters",
+        "choose_export_type": "Choose export type",
+        "confirm": "Download",
+        "current_data": "Current Data",
+        "current_data_desc": "Export the data matching the current filters and page",
+        "export_excel": "Export Excel",
+        "loading": "Generating...",
+        "unknown_user": "Unknown"
     },
     "notFound": {
         "typing": "Page NOT FOUND",
