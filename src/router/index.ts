@@ -132,6 +132,9 @@ const router = createRouter({
     ],
 })
 
+// Set after the first guarded navigation of each full page load.
+let refreshedThisLoad = false
+
 router.beforeEach(async (to, from, next) => {
     const appStore = useAppStore()
 
@@ -143,6 +146,23 @@ router.beforeEach(async (to, from, next) => {
 
     // ── Fetch user if not in cache ─────────────────────────
     let appData = getFromCache('app_data')
+
+    // ── Once per page load, refresh the cached user + station from the API,
+    //    so changes made elsewhere (e.g. station settings changed on the
+    //    mobile app by the same owner) show after a simple page refresh.
+    if (appData?.value && !refreshedThisLoad) {
+        refreshedThisLoad = true
+        try {
+            const res = await appService.init()
+            if (res.data?.success && res.data?.data) {
+                setCache('app_data', res.data.data)
+                useThemeStore().initializeTheme()
+                appData = getFromCache('app_data')
+            }
+        } catch {
+            /* offline / server down → keep using the cached copy */
+        }
+    }
 
     if (!appData?.value) {
         try {
